@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #0a0a0c;
+  --color-surface: #141417;
+  --color-primary: #3b82f6;
+  --color-secondary: #10b981;
+  --color-accent: #f43f5e;
+  --color-muted: #94a3b8;
+}
+
+body {
+  @apply bg-background text-white antialiased overflow-hidden;
+  font-family: 'Inter', sans-serif;
+}
+
+.glass-card {
+  @apply bg-[linear-gradient(135deg,rgba(255,255,255,0.05)_0%,rgba(255,255,255,0.01)_100%)] backdrop-blur-xl border border-white/10 rounded-2xl;
+}
+
+.order-book-row {
+  @apply flex justify-between px-4 py-1 text-xs font-mono transition-colors hover:bg-white/5 cursor-pointer;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-white/10 rounded-full;
+}

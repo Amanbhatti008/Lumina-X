@@ -1,0 +1,43 @@
+# Build Directories
+build/
+build_ag/
+build_ninja/
+build_vs/
+out/
+bin/
+
+# Dependencies
+node_modules/
+_deps/
+.cache/
+
+# IDE & System
+.vscode/
+.vs/
+*.swp
+*.user
+*.suo
+*.pdb
+*.obj
+*.exe
+*.o
+*.a
+*.lib
+*.dll
+*.so
+*.dylib
+.DS_Store
+Thumbs.db
+
+# Ninja & Tooling
+ninja.exe
+ninja.zip
+imgui.ini
+*.log
+
+# Environment
+.env
+.env.local
+
+# Build Scripts
+build.bat

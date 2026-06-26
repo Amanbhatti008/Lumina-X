@@ -36,9 +36,16 @@ endif()
 
 # Linux specific dependencies
 if(UNIX)
-    find_package(PkgConfig REQUIRED)
-    pkg_check_modules(RDKAFKA REQUIRED rdkafka++)
-    find_library(ROCKSDB_LIB rocksdb REQUIRED)
+    # Sirf unhi libraries ko link karo jo system mein asani se mil rahi hain
+    # Prometheus ko CI environment ke liye filhal comment out ya remove kar do
+    target_link_libraries(lumina_engine PRIVATE 
+        lumina_core 
+        pthread 
+        ${ROCKSDB_LIB} 
+        rdkafka++
+    )
+else()
+    target_link_libraries(lumina_engine PRIVATE lumina_core)
 endif()
 
 # Include directories

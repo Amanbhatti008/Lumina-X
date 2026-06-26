@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 project(LuminaX LANGUAGES CXX)
 
 if(POLICY CMP0135)
-  cmake_policy(SET CMP0135 NEW)
+    cmake_policy(SET CMP0135 NEW)
 endif()
 
 set(CMAKE_CXX_STANDARD 20)
@@ -11,7 +11,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_compile_definitions(ASIO_STANDALONE _WIN32_WINNT=0x0601)
 
-# Optimization flags for high performance
 if(MSVC)
     add_compile_options(/O2;/Oi;/Ot;/GL;/arch:AVX2;/D_CRT_SECURE_NO_WARNINGS)
     add_link_options(/LTCG)
@@ -21,36 +20,21 @@ endif()
 
 include(FetchContent)
 
-# Fetch Asio
+# Standard dependencies
 FetchContent_Declare(asio URL https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-30-2.zip)
-FetchContent_MakeAvailable(asio)
-
-# Fetch Dear ImGui
 FetchContent_Declare(imgui URL https://github.com/ocornut/imgui/archive/refs/tags/v1.90.4.zip)
-FetchContent_MakeAvailable(imgui)
-
-# Fetch httplib
 FetchContent_Declare(httplib URL https://github.com/yhirose/cpp-httplib/archive/refs/tags/v0.15.3.zip)
-FetchContent_MakeAvailable(httplib)
-
-# Fetch nlohmann/json
-set(JSON_BuildTests OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(json URL https://github.com/nlohmann/json/archive/refs/tags/v3.11.2.zip)
-FetchContent_MakeAvailable(json)
-
-# Fetch prometheus-cpp
 FetchContent_Declare(prometheus-cpp URL https://github.com/jupp0r/prometheus-cpp/archive/refs/tags/v1.2.4.zip)
-FetchContent_MakeAvailable(prometheus-cpp)
+
+FetchContent_MakeAvailable(asio imgui httplib json prometheus-cpp)
 
 if(WIN32)
     FetchContent_Declare(glfw URL https://github.com/glfw/glfw/archive/refs/tags/3.3.8.zip)
-    set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-    set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-    set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
     FetchContent_MakeAvailable(glfw)
 endif()
 
-# Find Industrial Libraries on Linux
+# Linux specific dependencies
 if(UNIX)
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(RDKAFKA REQUIRED rdkafka++)
@@ -64,17 +48,13 @@ include_directories(
     ${imgui_SOURCE_DIR}/backends
     ${httplib_SOURCE_DIR}
     ${json_SOURCE_DIR}/include
+    ${prometheus-cpp_SOURCE_DIR}/core/include
+    ${prometheus-cpp_SOURCE_DIR}/pull/include
     include
     common
 )
-if(WIN32)
-    include_directories(${glfw_SOURCE_DIR}/include)
-endif()
-if(UNIX)
-    include_directories(${RDKAFKA_INCLUDE_DIRS})
-endif()
 
-# Core Matching Engine
+# Core Library
 add_library(lumina_core STATIC src/OrderBook.cpp src/MatchingEngine.cpp src/PersistenceManager.cpp)
 target_link_libraries(lumina_core PUBLIC nlohmann_json::nlohmann_json)
 
@@ -88,13 +68,12 @@ endif()
 
 # Gateway Service
 add_executable(lumina_gateway src/ApiGateway.cpp)
+target_link_libraries(lumina_gateway PRIVATE lumina_core httplib::httplib nlohmann_json::nlohmann_json)
 if(UNIX)
-    target_link_libraries(lumina_gateway PRIVATE lumina_core httplib::httplib rdkafka++ pthread)
-else()
-    target_link_libraries(lumina_gateway PRIVATE lumina_core httplib::httplib nlohmann_json::nlohmann_json)
+    target_link_libraries(lumina_gateway PRIVATE rdkafka++ pthread)
 endif()
 
-# Dashboard (Windows only)
+# Dashboard
 if(WIN32)
     add_executable(lumina_dashboard dashboard/Dashboard.cpp ${imgui_SOURCE_DIR}/imgui.cpp ${imgui_SOURCE_DIR}/imgui_draw.cpp ${imgui_SOURCE_DIR}/imgui_tables.cpp ${imgui_SOURCE_DIR}/imgui_widgets.cpp ${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp ${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp)
     target_link_libraries(lumina_dashboard PRIVATE lumina_core glfw opengl32)
